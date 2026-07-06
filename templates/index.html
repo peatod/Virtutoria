@@ -1,7 +1,43 @@
 <!doctype html>
-<html>
+<html lang="pt-BR">
     <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Virtutoria</title>
         <style>
+            :root {
+                --bg-page: #778899; /* lightslategray */
+                --bg-header: #87cefa; /* lightskyblue */
+                --bg-main: #90ee90; /* lightgreen */
+                --bg-footer: #708090; /* slategray */
+                --bubble-sent: #20b2aa; /* lightseagreen */
+                --bubble-received: #add8e6; /* lightblue */
+                --text-color: #111111;
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg-page: #1e1e24;
+                    --bg-header: #23303f;
+                    --bg-main: #1b2a20;
+                    --bg-footer: #14151a;
+                    --bubble-sent: #0e6f68;
+                    --bubble-received: #274b63;
+                    --text-color: #f0f0f0;
+                }
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                background-color: var(--bg-page);
+                color: var(--text-color);
+                font-family: system-ui, sans-serif;
+                margin: 0;
+            }
+
             footer,
             header,
             main {
@@ -18,29 +54,42 @@
                 padding: 32px;
             }
 
+            header {
+                background-color: var(--bg-header);
+                text-align: center;
+            }
+
+            main {
+                background-color: var(--bg-main);
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                align-items: center;
+            }
+
             textarea {
                 resize: none;
                 border-radius: 15px;
                 padding: 8px 16px;
+                font-family: inherit;
+                width: 100%;
+                max-width: 500px;
+            }
+
+            .toolbar {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+                justify-content: center;
             }
 
             footer {
                 display: flex;
                 flex-direction: column;
-                background-color: slategray;
-            }
-
-            .sent {
-                border-radius: 0px 15px 15px 15px;
-                background-color: lightseagreen;
-                align-self: flex-start;
-            }
-
-            .received {
-                border-radius: 15px 0px 15px 15px;
-                align-self: flex-end;
-                text-align: right;
-                background-color: lightblue;
+                gap: 8px;
+                background-color: var(--bg-footer);
+                min-height: 80px;
             }
 
             .sent,
@@ -48,90 +97,152 @@
                 padding: 8px 16px;
                 max-width: 69%;
                 word-break: break-word;
+                color: #111111;
+            }
+
+            .sent {
+                border-radius: 0px 15px 15px 15px;
+                background-color: var(--bubble-sent);
+                align-self: flex-start;
+            }
+
+            .received {
+                border-radius: 15px 0px 15px 15px;
+                align-self: flex-end;
+                text-align: right;
+                background-color: var(--bubble-received);
+            }
+
+            .loading {
+                font-style: italic;
+                opacity: 0.75;
             }
         </style>
     </head>
 
-    <body style="background-color: lightslategray">
-        <header style="text-align: center; background-color: lightskyblue">
-            <h1 style="font-size: 48px">Virtutoria</h1>
-            <select>
+    <body>
+        <header>
+            <h1 style="font-size: 48px; margin: 0 0 16px 0">Virtutoria</h1>
+            <select id="personaSelect">
                 <option>Padrão</option>
                 <option>Matemático</option>
                 <option>Programador</option>
             </select>
+            <button id="clearBtn" type="button">Limpar conversa</button>
         </header>
 
-        <main
-            style="
-                display: flex;
-                justify-content: center;
-                background-color: lightgreen;
-            "
-        >
+        <main>
             <textarea
                 id="msg"
                 cols="60"
                 rows="4"
                 placeholder="Escreva aqui sua mensagem..."
             ></textarea>
-            <button id="envBtn" style="border-radius: 15px" onclick="enviar()">
-                Enviar
-            </button>
+            <div class="toolbar">
+                <input type="file" id="fileInput" accept="image/*" multiple />
+                <button id="envBtn" type="button">Enviar</button>
+            </div>
         </main>
 
         <footer id="hist"></footer>
-    </body>
 
-    <script>
-        const input = document.getElementById("msg");
-        const hist = document.getElementById("hist");
-        input.addEventListener("keypress", function (event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                document.getElementById("envBtn").click();
-            }
-        });
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+        <script>
+            const input = document.getElementById("msg");
+            const hist = document.getElementById("hist");
+            const personaSelect = document.getElementById("personaSelect");
+            const fileInput = document.getElementById("fileInput");
+            const clearBtn = document.getElementById("clearBtn");
+            const envBtn = document.getElementById("envBtn");
 
-        function enviar() {
-            if (input.value === "") return 0; // se não há texto escrito, não faz nada
-
-            let msg = document.createElement("p"); // cria elemento de parágrafo que conterá mensagem do usuário
-            msg.textContent = input.value; // grava o texto do usuário no elemento
-            msg.className = "sent"; // define a classe do elemento para que seja estilizado
-
-            input.value = ""; // apaga a caixa de texto para que
-            // uma nova mensagem possa ser escrita
-            hist.appendChild(msg); // adiciona o elemento ao histórico de mensagens
-            hist.appendChild(incitar(input.value)); // adiciona elemento que será criado na função incitar ao histórico
-        }
-
-        function incitar(prompt) {
-            // envia a mensagem ao modelo e retorna a resposta
-            let resp = document.createElement("p"); // cria elemento de parágrafo que conterá mensagem do modelo
-            const myHeaders = new Headers();
-            let raw = JSON.stringify({
-                // JSON para a requisição
-                model: "qwen3.5:0.8b",
-                prompt: prompt,
+            input.addEventListener("keypress", function (event) {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    envBtn.click();
+                }
             });
-            let requestOptions = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw,
-                redirect: "follow",
-            };
-            resp.className = "received"; //define a classe do elemento para que seja estilizado
-            myHeaders.append("Content-Type", "application/json");
-            fetch("/", requestOptions)
-                .then((response) => response.json())
-                .then((result) => {
-                    console.log(result);
-                    hist.appendChild(result.message);
-                })
-                .catch((error) => console.error(error));
 
-            return resp;
-        }
-    </script>
+            envBtn.addEventListener("click", enviar);
+            clearBtn.addEventListener("click", limparConversa);
+
+            // Converte um arquivo de imagem em uma cadeia base64 (sem o prefixo "data:...;base64,")
+            function arquivoParaBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result.split(",")[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function enviar() {
+                const texto = input.value; // captura o texto ANTES de limpar o campo (corrige o bug original)
+                if (texto.trim() === "" && fileInput.files.length === 0) return;
+
+                const msg = document.createElement("p");
+                msg.textContent = texto;
+                msg.className = "sent";
+                hist.appendChild(msg);
+
+                const imagens = [];
+                for (const file of fileInput.files) {
+                    if (file.type.startsWith("image/")) {
+                        imagens.push(await arquivoParaBase64(file));
+                    }
+                }
+
+                input.value = "";
+                fileInput.value = "";
+
+                await incitar(texto, imagens);
+            }
+
+            async function limparConversa() {
+                hist.innerHTML = "";
+                try {
+                    await fetch("/clear", { method: "POST" });
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+
+            async function incitar(prompt, imagens) {
+                const resp = document.createElement("p");
+                resp.className = "received loading";
+                resp.textContent = "Pensando...";
+                hist.appendChild(resp);
+
+                const raw = JSON.stringify({
+                    model: "qwen3.5:0.8b",
+                    prompt: prompt,
+                    persona: personaSelect.value,
+                    images: imagens,
+                });
+
+                try {
+                    const response = await fetch("/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: raw,
+                    });
+
+                    if (!response.ok) {
+                        const erro = await response.json().catch(() => ({}));
+                        throw new Error(erro.error || "Erro ao consultar o modelo.");
+                    }
+
+                    const result = await response.json();
+                    resp.classList.remove("loading");
+                    // Converte a formatação Markdown da resposta para HTML e sanitiza
+                    // o resultado antes de inserir na página (DOMPurify evita XSS).
+                    resp.innerHTML = DOMPurify.sanitize(marked.parse(result.message));
+                } catch (error) {
+                    resp.classList.remove("loading");
+                    resp.textContent = "Não foi possível obter uma resposta. Tente novamente.";
+                    console.error(error);
+                }
+            }
+        </script>
+    </body>
 </html>
