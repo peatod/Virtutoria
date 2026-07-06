@@ -10,7 +10,7 @@ prontas.
 - Python 3.9 ou superior
 - [Ollama](https://ollama.com) instalado, com pelo menos um modelo baixado, por exemplo:
   ```bash
-  ollama pull granite4.1:3b
+  ollama pull qwen3.5:0.8b
   ```
   (ajuste o nome do modelo em `virtutoria.py` / `index.html` conforme o que você baixou)
 
@@ -38,9 +38,6 @@ Você deve ver algo como:
 ```
  * Serving Flask app 'virtutoria'
  * Debug mode: off
-WARNING: This is a development server. Do not use it in a production deployment.
- * Running on http://127.0.0.1:5000
-Press CTRL+C to quit
 ```
 
 **3. Acesse no navegador:** http://127.0.0.1:5000
