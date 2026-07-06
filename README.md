@@ -10,14 +10,14 @@ prontas.
 - Python 3.9 ou superior
 - [Ollama](https://ollama.com) instalado, com pelo menos um modelo baixado, por exemplo:
   ```bash
-  ollama pull qwen2.5:0.5b
+  ollama pull granite4.1:3b
   ```
   (ajuste o nome do modelo em `virtutoria.py` / `index.html` conforme o que você baixou)
 
 ## Instalação
 
 ```bash
-python3 -m venv venv
+python3 -m venv .venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
