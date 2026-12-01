@@ -24,7 +24,7 @@ def test_post_missing_body_returns_400(client):
 
 
 def test_post_missing_fields_returns_400(client):
-    response = client.post("/", json={"model": "qwen3.5:0.8b"})
+    response = client.post("/", json={"model": "granite4.1:8b"})
     assert response.status_code == 400
 
 
@@ -34,7 +34,7 @@ def test_post_success_returns_message_and_metrics(mock_chat, client):
     mock_response.message.content = "Resposta de teste"
     mock_chat.return_value = mock_response
 
-    response = client.post("/", json={"model": "qwen3.5:0.8b", "prompt": "Olá"})
+    response = client.post("/", json={"model": "granite4.1:8b", "prompt": "Olá"})
 
     assert response.status_code == 200
     body = response.get_json()
@@ -44,7 +44,7 @@ def test_post_success_returns_message_and_metrics(mock_chat, client):
 
 @patch("virtutoria.chat", side_effect=ConnectionError("Ollama indisponível"))
 def test_post_ollama_failure_returns_502(mock_chat, client):
-    response = client.post("/", json={"model": "qwen3.5:0.8b", "prompt": "Olá"})
+    response = client.post("/", json={"model": "granite4.1:8b", "prompt": "Olá"})
     assert response.status_code == 502
 
 
@@ -55,7 +55,7 @@ def test_post_sends_think_false(mock_chat, client):
     mock_response.message.content = "ok"
     mock_chat.return_value = mock_response
 
-    client.post("/", json={"model": "qwen3.5:0.8b", "prompt": "Olá"})
+    client.post("/", json={"model": "granite4.1:8b", "prompt": "Olá"})
 
     assert mock_chat.call_args.kwargs.get("think") is False
 
@@ -70,7 +70,7 @@ def test_post_falls_back_when_content_is_empty(mock_chat, client):
     mock_response.message.thinking = "raciocínio do modelo"
     mock_chat.return_value = mock_response
 
-    response = client.post("/", json={"model": "qwen3.5:0.8b", "prompt": "Olá"})
+    response = client.post("/", json={"model": "granite4.1:8b", "prompt": "Olá"})
 
     assert response.status_code == 200
     assert response.get_json()["message"] == "raciocínio do modelo"
@@ -85,7 +85,7 @@ def test_post_returns_friendly_message_when_totally_empty(mock_chat, client):
     mock_response.message.thinking = ""
     mock_chat.return_value = mock_response
 
-    response = client.post("/", json={"model": "qwen3.5:0.8b", "prompt": "Olá"})
+    response = client.post("/", json={"model": "granite4.1:8b", "prompt": "Olá"})
 
     assert response.status_code == 200
     assert "não retornou uma resposta" in response.get_json()["message"]
